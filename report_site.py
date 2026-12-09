@@ -116,6 +116,8 @@ def _card(j, r):
         chips.append("🏠 " + E(r["work_mode"]))
     if r.get("salary"):
         chips.append("💰 " + E(r["salary"]))
+    if r.get("scope"):
+        chips.append("⏱ " + E(r["scope"]))
     if j.get("partial"):
         chips.append("⚠️ מידע חלקי: כדאי לפתוח את המשרה")
     if j.get("new"):
@@ -140,7 +142,8 @@ def _card(j, r):
 
 def fragment(rows, health, notes, stats=None, rejected=None):
     """גוף הדוח (בלי מעטפת)."""
-    groups = [("clear", "התאמה ברורה"), ("partial", "שווה בדיקה"), ("remote", "מרחוק לגמרי")]
+    groups = [("clear", "התאמה ברורה"), ("partial", "שווה בדיקה"), ("mom", "משרת אם"),
+              ("short", "ביניים לטווח קצר"), ("remote", "מרחוק לגמרי")]
     counts = {c: sum(1 for _, r in rows if r["category"] == c) for c, _ in groups}
     pills = "".join(f'<span class="pill">{t}: {counts[c]}</span>' for c, t in groups)
     stats_html = ("<div class='summary'>" + "".join(
