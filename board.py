@@ -50,6 +50,7 @@ MAX_RUNTIME_MIN = float(os.getenv("MAX_RUNTIME_MIN", "25"))  # תקרת זמן �
 MAX_DETAIL = 40          # כמה משרות לקרוא לעומק
 MAX_IN_REPORT = 25       # תקרה לדוח
 MIN_SCORE = 4            # ציון התאמה מינימלי להופעה בדוח
+MAX_COMMUTE_MIN = 45     # משרה פיזית שרחוקה יותר מזה (בדקות נסיעה) לא תופיע בדוח
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; DailyBoard/1.0; personal use)"}
 
 
@@ -488,10 +489,10 @@ TRIAGE_SCHEMA = {"type": "OBJECT", "properties": {
 SCORE_SCHEMA = {"type": "OBJECT", "properties": {"results": {"type": "ARRAY", "items": {
     "type": "OBJECT", "properties": {
         "id": {"type": "INTEGER"}, "score": {"type": "INTEGER"},
-        "category": {"type": "STRING", "enum": ["clear", "partial", "remote", "exclude"]},
+        "category": {"type": "STRING", "enum": ["clear", "partial", "mom", "short", "remote", "exclude"]},
         "why": {"type": "STRING"}, "missing": {"type": "STRING"}, "cv_tip": {"type": "STRING"},
         "distance_minutes": {"type": "INTEGER", "nullable": True},
-        "work_mode": {"type": "STRING"}, "salary": {"type": "STRING"}, "reason": {"type": "STRING"},
+        "work_mode": {"type": "STRING"}, "salary": {"type": "STRING"}, "scope": {"type": "STRING"}, "reason": {"type": "STRING"},
         "clean_title": {"type": "STRING"}},
     "required": ["id", "score", "category"]}}}, "required": ["results"]}
 
@@ -538,19 +539,24 @@ def score(batch):
 והחלט אם הוא באמת מתאים, גם אם לא כתוב במפורש. אל תמציא פרטים שלא מופיעים בטקסט.
 אם חלק מהותי מהתפקיד הוא תחום או תפקיד שנפסל בפרופיל (למשל הפקת אירועים), תני ציון 3 לכל היותר
 וצייני זאת ב-missing, גם אם שאר התפקיד מתאים.
+קטגוריית mom: משרה חלקית של כ-50%-80% (או מוגדרת "משרת אם"/שעות גמישות במיוחד), באזור הצפון, בתפקיד שמתאים
+לפרופיל או קרוב אליו. משרה כזו שמתאימה לתפקיד מקבלת mom ולא clear או partial.
+קטגוריית short: רק תפקידי ביניים לטווח קצר מהרשימה: עוזרת אישית, אדמינסטרציה, בק אופיס, ניהול אתר.
+הם פחות מעניינים אבל רלוונטיים, ולכן דרגי אותם לפי ההתאמה כתפקיד ביניים. לא HR, לא חווית עובד ולא הדרכת קבוצות.
 אם text_is_partial הוא true, המידע חלקי (הדף המלא לא נקרא): אל תנחש את אופי החברה, סוג העבודה,
 המיקום המדויק או הדרישות. כתוב ב-why שהמידע חלקי, ואל תיתן ציון מעל 5.
 החזר JSON בלבד:
 {{"results": [{{
  "id": מספר,
  "score": 1-10,
- "category": "clear" (התאמה ברורה) | "partial" (התאמה חלקית, שווה בדיקה) | "remote" (מרחוק לחלוטין) | "exclude",
+ "category": "clear" (התאמה ברורה) | "partial" (התאמה חלקית, שווה בדיקה) | "mom" (משרת אם) | "short" (ביניים לטווח קצר) | "remote" (מרחוק לחלוטין) | "exclude",
  "why": "משפט אחד למה מתאימה",
  "missing": "מה חסר או מה מחשיד (ריק אם אין)",
  "cv_tip": "הערה קצרה להתאמת קורות החיים למשרה הזו",
- "distance_minutes": הערכת זמן נסיעה מבוסתן הגליל במספר או null,
+ "distance_minutes": הערכת זמן נסיעה מבוסתן הגליל במספר. תמיד הערכי כשמצוינת עיר או אזור, null רק אם אין שום רמז למיקום,
  "work_mode": "פיזי/היברידי/מרחוק/לא ידוע",
  "salary": "אם צוין, אחרת ריק",
+ "scope": "היקף המשרה ושעות אם צוינו (למשל 60% או 'שעות גמישות'), אחרת ריק",
  "reason": "אם exclude או ציון נמוך: סיבה קצרה מאוד",
  "clean_title": "כותרת קצרה ונקייה של המשרה בלבד (בלי שם המפרסם, ניסיון נדרש, היקף משרה, תאריכים או טקסט מיותר)"
 }}]}}
@@ -623,6 +629,7 @@ def card(j, r):
 
 def build_report(rows, health, notes):
     sections = [("clear", "התאמה ברורה"), ("partial", "שווה בדיקה (התאמה חלקית)"),
+                ("mom", "משרת אם (חלקית / גמישה)"), ("short", "ביניים לטווח קצר"),
                 ("remote", "מרחוק לגמרי")]
     parts = []
     for cat, title in sections:
@@ -663,6 +670,7 @@ def md_job(j, r):
 def build_report_md(rows, health, notes):
     out = [f"# דוח משרות - {datetime.now().strftime('%d.%m.%Y')}"]
     for cat, title in [("clear", "התאמה ברורה"), ("partial", "שווה בדיקה (התאמה חלקית)"),
+                       ("mom", "משרת אם (חלקית / גמישה)"), ("short", "ביניים לטווח קצר"),
                        ("remote", "מרחוק לגמרי")]:
         group = [(j, r) for j, r in rows if r["category"] == cat]
         if group:
@@ -779,6 +787,11 @@ def main():
             for k, j in enumerate(batch):
                 scored.add(j["url"])
                 r = res.get(k)
+                too_far = bool(r) and r.get("work_mode") != "מרחוק" and r.get("category") != "remote" \
+                    and (r.get("distance_minutes") or 0) > MAX_COMMUTE_MIN
+                if r and too_far and r.get("category") != "exclude":
+                    r["reason"] = f"רחוק מדי: כ-{r['distance_minutes']} דקות נסיעה"
+                    r["category"] = "exclude"
                 if r and r.get("category") != "exclude" and r.get("score", 0) >= MIN_SCORE:
                     ct = str(r.get("clean_title") or "").strip()
                     if 4 <= len(ct) <= 120:
@@ -823,7 +836,7 @@ def main():
 
     def key(row):
         j, r = row
-        return (r["category"] == "remote", -r.get("score", 0), r.get("distance_minutes") or 999)
+        return (r["category"] in ("remote", "short"), -r.get("score", 0), r.get("distance_minutes") or 999)
     rows = sorted(rows, key=key)[:MAX_IN_REPORT]
 
     carried = sum(1 for j, _ in rows if not j.get("new"))
