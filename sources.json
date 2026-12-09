@@ -399,5 +399,113 @@
     ],
     "url": "https://www.drushim.co.il/jobs/search/%D7%A7%D7%A8%D7%99%D7%90%D7%99%D7%99%D7%98%D7%99%D7%91%20%D7%AA%D7%95%D7%9B%D7%9F%20%D7%97%D7%99%D7%A4%D7%94/",
     "enabled": false
+  },
+  {
+    "name": "דרושים - משרה חלקית, חיפה והקריות (30 ק\"מ)",
+    "type": "generic",
+    "max_links": 40,
+    "link_must_contain": [
+      "/job/"
+    ],
+    "url": "https://www.drushim.co.il/jobs/search/%D7%9E%D7%A9%D7%A8%D7%94%20%D7%97%D7%9C%D7%A7%D7%99%D7%AA/?area=%D7%97%D7%99%D7%A4%D7%94%20%D7%95%D7%94%D7%A7%D7%A8%D7%99%D7%95%D7%AA&geoLexId=540297&radius=30"
+  },
+  {
+    "name": "דרושים - משרה חלקית, כרמיאל (30 ק\"מ)",
+    "type": "generic",
+    "max_links": 40,
+    "link_must_contain": [
+      "/job/"
+    ],
+    "url": "https://www.drushim.co.il/jobs/search/%D7%9E%D7%A9%D7%A8%D7%94%20%D7%97%D7%9C%D7%A7%D7%99%D7%AA/?area=%D7%9B%D7%A8%D7%9E%D7%99%D7%90%D7%9C&geoLexId=539079&radius=30"
+  },
+  {
+    "name": "דרושים - משרת אם, חיפה והקריות (30 ק\"מ)",
+    "type": "generic",
+    "max_links": 40,
+    "link_must_contain": [
+      "/job/"
+    ],
+    "url": "https://www.drushim.co.il/jobs/search/%D7%9E%D7%A9%D7%A8%D7%AA%20%D7%90%D7%9D/?area=%D7%97%D7%99%D7%A4%D7%94%20%D7%95%D7%94%D7%A7%D7%A8%D7%99%D7%95%D7%AA&geoLexId=540297&radius=30"
+  },
+  {
+    "name": "דרושים - משרת אם, כרמיאל (30 ק\"מ)",
+    "type": "generic",
+    "max_links": 40,
+    "link_must_contain": [
+      "/job/"
+    ],
+    "url": "https://www.drushim.co.il/jobs/search/%D7%9E%D7%A9%D7%A8%D7%AA%20%D7%90%D7%9D/?area=%D7%9B%D7%A8%D7%9E%D7%99%D7%90%D7%9C&geoLexId=539079&radius=30"
+  },
+  {
+    "name": "דרושים - עוזרת אישית, חיפה והקריות (30 ק\"מ)",
+    "type": "generic",
+    "max_links": 40,
+    "link_must_contain": [
+      "/job/"
+    ],
+    "url": "https://www.drushim.co.il/jobs/search/%D7%A2%D7%95%D7%96%D7%A8%D7%AA%20%D7%90%D7%99%D7%A9%D7%99%D7%AA/?area=%D7%97%D7%99%D7%A4%D7%94%20%D7%95%D7%94%D7%A7%D7%A8%D7%99%D7%95%D7%AA&geoLexId=540297&radius=30"
+  },
+  {
+    "name": "דרושים - עוזרת אישית, כרמיאל (30 ק\"מ)",
+    "type": "generic",
+    "max_links": 40,
+    "link_must_contain": [
+      "/job/"
+    ],
+    "url": "https://www.drushim.co.il/jobs/search/%D7%A2%D7%95%D7%96%D7%A8%D7%AA%20%D7%90%D7%99%D7%A9%D7%99%D7%AA/?area=%D7%9B%D7%A8%D7%9E%D7%99%D7%90%D7%9C&geoLexId=539079&radius=30"
+  },
+  {
+    "name": "דרושים - אדמיניסטרציה, חיפה והקריות (30 ק\"מ)",
+    "type": "generic",
+    "max_links": 40,
+    "link_must_contain": [
+      "/job/"
+    ],
+    "url": "https://www.drushim.co.il/jobs/search/%D7%90%D7%93%D7%9E%D7%99%D7%A0%D7%99%D7%A1%D7%98%D7%A8%D7%A6%D7%99%D7%94/?area=%D7%97%D7%99%D7%A4%D7%94%20%D7%95%D7%94%D7%A7%D7%A8%D7%99%D7%95%D7%AA&geoLexId=540297&radius=30"
+  },
+  {
+    "name": "דרושים - אדמיניסטרציה, כרמיאל (30 ק\"מ)",
+    "type": "generic",
+    "max_links": 40,
+    "link_must_contain": [
+      "/job/"
+    ],
+    "url": "https://www.drushim.co.il/jobs/search/%D7%90%D7%93%D7%9E%D7%99%D7%A0%D7%99%D7%A1%D7%98%D7%A8%D7%A6%D7%99%D7%94/?area=%D7%9B%D7%A8%D7%9E%D7%99%D7%90%D7%9C&geoLexId=539079&radius=30"
+  },
+  {
+    "name": "דרושים - בק אופיס, חיפה והקריות (30 ק\"מ)",
+    "type": "generic",
+    "max_links": 40,
+    "link_must_contain": [
+      "/job/"
+    ],
+    "url": "https://www.drushim.co.il/jobs/search/%D7%91%D7%A7%20%D7%90%D7%95%D7%A4%D7%99%D7%A1/?area=%D7%97%D7%99%D7%A4%D7%94%20%D7%95%D7%94%D7%A7%D7%A8%D7%99%D7%95%D7%AA&geoLexId=540297&radius=30"
+  },
+  {
+    "name": "דרושים - בק אופיס, כרמיאל (30 ק\"מ)",
+    "type": "generic",
+    "max_links": 40,
+    "link_must_contain": [
+      "/job/"
+    ],
+    "url": "https://www.drushim.co.il/jobs/search/%D7%91%D7%A7%20%D7%90%D7%95%D7%A4%D7%99%D7%A1/?area=%D7%9B%D7%A8%D7%9E%D7%99%D7%90%D7%9C&geoLexId=539079&radius=30"
+  },
+  {
+    "name": "דרושים - ניהול אתר, חיפה והקריות (30 ק\"מ)",
+    "type": "generic",
+    "max_links": 40,
+    "link_must_contain": [
+      "/job/"
+    ],
+    "url": "https://www.drushim.co.il/jobs/search/%D7%A0%D7%99%D7%94%D7%95%D7%9C%20%D7%90%D7%AA%D7%A8/?area=%D7%97%D7%99%D7%A4%D7%94%20%D7%95%D7%94%D7%A7%D7%A8%D7%99%D7%95%D7%AA&geoLexId=540297&radius=30"
+  },
+  {
+    "name": "דרושים - ניהול אתר, כרמיאל (30 ק\"מ)",
+    "type": "generic",
+    "max_links": 40,
+    "link_must_contain": [
+      "/job/"
+    ],
+    "url": "https://www.drushim.co.il/jobs/search/%D7%A0%D7%99%D7%94%D7%95%D7%9C%20%D7%90%D7%AA%D7%A8/?area=%D7%9B%D7%A8%D7%9E%D7%99%D7%90%D7%9C&geoLexId=539079&radius=30"
   }
 ]
