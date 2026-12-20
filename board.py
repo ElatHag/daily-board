@@ -340,9 +340,43 @@ def parse_web_discovery(src):
     return jobs
 
 
+def parse_facebook(src):
+    """משרות פייסבוק שנאספו חיצונית (Muse, מהקבוצות שאלת אישרה) ונשמרו ב-facebook_jobs.json.
+    הקובץ מכיל רק מידע שכבר פורסם בפוסטים: כותרת, קישור, קבוצה, מיקום, תאריך ותקציר.
+    אין בו טלפונים או מיילים מהמודעות. הטקסט ב-detail משמש לדירוג, במקום ניסיון לקרוא
+    את דף הפייסבוק עצמו (שדורש התחברות)."""
+    path = ROOT / "facebook_jobs.json"
+    if not path.exists():
+        return []
+    try:
+        items = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return []
+    jobs = []
+    for it in items if isinstance(items, list) else []:
+        if not isinstance(it, dict) or not it.get("url") or not it.get("title"):
+            continue
+        posted = None
+        try:
+            posted = datetime.strptime(str(it.get("posted", ""))[:10], "%Y-%m-%d").date()
+        except ValueError:
+            pass
+        detail = str(it.get("detail") or it.get("snippet") or "").strip()
+        job = new_job(str(it.get("source") or src["name"]), str(it["title"]),
+                      str(it["url"]).strip(), str(it.get("company", "")),
+                      str(it.get("location", "")), posted,
+                      snippet=str(it.get("snippet") or detail)[:300])
+        if detail:
+            job["detail"] = detail[:3000]
+            job["preset_detail"] = True
+        jobs.append(job)
+    return jobs
+
+
 PARSERS = {
     "cviljobs": parse_cviljobs, "foodimpact": parse_foodimpact, "taasiya": parse_taasiya,
     "alljobs": parse_alljobs, "web_discovery": parse_web_discovery, "generic": parse_generic,
+    "facebook": parse_facebook,
 }
 
 
@@ -515,6 +549,8 @@ def triage(batch):
 פסול רק משרות שברור שאינן מתאימות (תחום או תפקיד שונה לגמרי, תפקיד שנפסל בפרופיל, או קישור שאינו משרה).
 חשוב: אל תפסול משרה בגלל מידע חסר (מיקום לא ידוע, חסר תיאור, כותרת כללית). מידע חסר יושלם בשלב הבא, ולכן משרה כזו נשארת.
 לגבי מיקום: פסול רק אם המיקום ידוע ברור שהוא רחוק (למשל באר שבע, רחובות, כפר סבא), ולא אם הוא לא צוין.
+עדכון מאלת, גובר על הפרופיל אם יש סתירה: חיפה באופן כללי וכרמיאל מקובלות גם אם הנסיעה מבוסתן הגליל ארוכה מ-30 דקות.
+פסול מיד סקאם, פירמידה/MLM ומשרות מכירות מחופשות למשרה רגילה, במיוחד בפייסבוק: אין מעסיק מזוהה, הבטחות להכנסה גבוהה/מהירה מהבית, "בלי ניסיון" בשכר לא סביר, פנייה רק בוואטסאפ/פרטי בלי פרטי משרה, בקשת תשלום/השקעה/גיוס אנשים, או תיאור מעורפל שלא מסביר מה העבודה בפועל.
 החזר JSON בלבד: {{"keep": [מזהים], "drop": [{{"id": מזהה, "reason": "סיבה קצרה מאוד"}}]}}
 
 {json.dumps(items, ensure_ascii=False)}"""
@@ -545,6 +581,8 @@ def score(batch):
 הם פחות מעניינים אבל רלוונטיים, ולכן דרגי אותם לפי ההתאמה כתפקיד ביניים. לא HR, לא חווית עובד ולא הדרכת קבוצות.
 אם text_is_partial הוא true, המידע חלקי (הדף המלא לא נקרא): אל תנחש את אופי החברה, סוג העבודה,
 המיקום המדויק או הדרישות. כתוב ב-why שהמידע חלקי, ואל תיתן ציון מעל 5.
+עדכון מאלת, גובר על הפרופיל אם יש סתירה: חיפה באופן כללי וכרמיאל מקובלות גם אם הנסיעה מבוסתן הגליל ארוכה מ-30 דקות; אל תפסול משרה בחיפה או בכרמיאל רק בגלל מרחק, אבל כן ציין את זמן הנסיעה המשוער.
+סקאם, פירמידה/MLM ומכירות מחופשות למשרה רגילה מקבלים category=exclude וציון 1, במיוחד בפייסבוק: אין מעסיק מזוהה, הבטחות להכנסה גבוהה/מהירה מהבית, "בלי ניסיון" בשכר לא סביר, פנייה רק בוואטסאפ/פרטי בלי פרטי משרה, בקשת תשלום/השקעה/גיוס אנשים, או תיאור מעורפל שלא מסביר מה העבודה בפועל.
 החזר JSON בלבד:
 {{"results": [{{
  "id": מספר,
@@ -771,6 +809,9 @@ def main():
         keep = keep_all[:MAX_DETAIL]
         overflow = {j["url"] for j in keep_all[MAX_DETAIL:]}   # מבטיחות שלא הספקנו, ייבדקו מחר
         for j in keep:
+            if j.get("preset_detail") and j.get("detail"):
+                j["partial"] = False   # למשל פייסבוק: הטקסט סופק מראש, לא קוראים את הדף
+                continue
             j["detail"] = fetch_detail(j)
             words = re.findall(r"\w{3,}", j["title"])[:3]
             j["partial"] = len(j["detail"]) < 400 or not any(w in j["detail"] for w in words)
